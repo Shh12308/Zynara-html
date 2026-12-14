@@ -52,19 +52,15 @@
   --bg-primary:#1c1c14;--bg-secondary:#242419;--bg-tertiary:#2e2e23;--bg-quaternary:#3a3a2d;--bg-user-bubble:rgba(197,160,89,.15);--bg-user-bubble-border:rgba(197,160,89,.3);--bg-sidebar:#161610;--bg-input:#22221a;--bg-hover:#2e2e22;--bg-code:#12120e;--bg-inline-code:rgba(197,160,89,.1);--text-primary:#f0e6d2;--text-secondary:#b0a880;--text-muted:#7c7559;--accent:#c5a059;--accent-hover:#d48c2f;--accent-dim:rgba(197,160,89,.15);--border:rgba(197,160,89,.2);--border-active:rgba(197,160,89,.5);--shadow-sm:0 1px 3px rgba(0,0,0,.3);--shadow:0 4px 20px rgba(0,0,0,.4);--glow:0 0 60px rgba(197,160,89,.2)
 }
 [data-theme="cyber"]{
-  --bg-primary:#000000;--bg-secondary:#080808;--bg-tertiary:#101010;--bg-quaternary:#181818;--bg-user-bubble:rgba(0,255,65,.05);--bg-user-bubble-border:rgba(0,255,65,.2);--bg-sidebar:#000000;--bg-input:#050505;--bg-hover:#0a0a0a;--bg-code:#000000;--bg-inline-code:rgba(0,255,65,.1);--text-primary:#e0e0e0;--text-secondary:#909090;--text-muted:#606060;--accent:#00ff41;--accent-hover:#00cc33;--accent-dim:rgba(0,255,65,.15);--border:rgba(0,255,65,.2);--border-active:#00ff41;--shadow-sm:0 1px 3px rgba(0,0,0,.3);--shadow:0 4px 20px rgba(0,0,0,.4);--glow:0 0 20px rgba(0,255,65,.::-webkit-scrollbar{width:6px; height:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px;border:2px solid transparent;background-clip:content-box;transition:background .2s}::-webkit-scrollbar-thumb:hover{background:var(--text-muted)}*{scrollbar-width:thin;scrollbar-color:var(--border) transparent}
-/* ===== FULL-SCREEN SCROLL FIX =====
-   Root cause: body was flex-direction:column, so the in-flow sidebar
-   (height:100dvh) stacked ON TOP of main and pushed the chat area
-   (and its scroll container .msgs-wrap) off-screen — main collapsed to 0px
-   on desktop >=1025px. Fix: row shell (sidebar | main), full-height body
-   with vh fallback, min-width:0 on main so content can't blow out width. */
-html, body { width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: none; background: var(--bg-primary); }
-body { font-family: var(--font-body); color: var(--text-primary); transition: background var(--speed-slow), color var(--speed-slow); -webkit-font-smoothing: antialiased; display: flex; flex-direction: row; position: relative; height: 100vh; height: 100dvh; }
+  --bg-primary:#000000;--bg-secondary:#080808;--bg-tertiary:#101010;--bg-quaternary:#181818;--bg-user-bubble:rgba(0,255,65,.05);--bg-user-bubble-border:rgba(0,255,65,.2);--bg-sidebar:#000000;--bg-input:#050505;--bg-hover:#0a0a0a;--bg-code:#000000;--bg-inline-code:rgba(0,255,65,.1);--text-primary:#e0e0e0;--text-secondary:#909090;--text-muted:#606060;--accent:#00ff41;--accent-hover:#00cc33;--accent-dim:rgba(0,255,65,.15);--border:rgba(0,255,65,.2);--border-active:#00ff41;--shadow-sm:0 1px 3px rgba(0,0,0,.3);--shadow:0 4px 20px rgba(0,0,0,.4);--glow:0 0 20px rgba(0,255,65,.2)
+}
+::-webkit-scrollbar{width:6px; height:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px;border:2px solid transparent;background-clip:content-box;transition:background .2s}::-webkit-scrollbar-thumb:hover{background:var(--text-muted)}*{scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+html, body { width: 100%; height: 100dvh; margin: 0; padding: 0; overflow: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: none; background: var(--bg-primary); }
+body { font-family: var(--font-body); color: var(--text-primary); transition: background var(--speed-slow), color var(--speed-slow); -webkit-font-smoothing: antialiased; display: flex; flex-direction: column; position: relative; }
 body::before { content:''; position:fixed; inset:0; pointer-events:none; z-index:9999; opacity:.35; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E"); background-repeat: repeat; background-size: 200px; }
 
 .sb-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:90;opacity:0;pointer-events:none;transition:opacity .35s var(--ease);backdrop-filter:blur(4px)}.sb-overlay.on{opacity:1;pointer-events:all}
-.sidebar{ background:var(--bg-sidebar); border-right:1px solid var(--border); z-index:100; display:flex;flex-direction:column;overflow:hidden; width:var(--sidebar-w); height: 100vh; height: 100dvh; flex-shrink:0; transition:transform .35s var(--ease); padding-top: env(safe-area-inset-top); box-sizing: border-box; }
+.sidebar{ background:var(--bg-sidebar); border-right:1px solid var(--border); z-index:100; display:flex;flex-direction:column;overflow:hidden; width:var(--sidebar-w); height: 100dvh; flex-shrink:0; transition:transform .35s var(--ease); padding-top: env(safe-area-inset-top); }
 .sb-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border);flex-shrink:0}
 .sb-logo{font-family:var(--font-display);font-size:22px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--text-primary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:-.6px}
 .ib{background:none;border:none;color:var(--text-muted);font-size:16px;cursor:pointer;padding:8px;border-radius:8px;transition:all var(--speed);display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
@@ -95,9 +91,7 @@ body::before { content:''; position:fixed; inset:0; pointer-events:none; z-index
 .s-user{padding:10px 12px;border-top:1px solid var(--border);display:none;align-items:center;gap:12px;flex-shrink:0}.s-user.show{display:flex}
 .s-user .av{width:36px;height:36px;border-radius:12px;background:var(--accent-dim);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0}
 .s-user .inf{flex:1;min-width:0}.s-user .nm{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.s-user .pl{font-size:10px;color:var(--text-muted);margin-top:2px}
-main{ flex:1; min-width:0; display:flex;flex-direction:column; width:100%; position:relative; background:var(--bg-primary); overflow:hidden; height: 100%; box-sizing: border-box; }
-/* .msgs-wrap (flex:1; min-height:0; overflow-y:auto) already correct — it now
-   spans the full screen height between the sticky header and the composer. */
+main{ flex:1; display:flex;flex-direction:column; width:100%; position:relative; background:var(--bg-primary); overflow:hidden; height: 100dvh; }
 .chat-hdr{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border);background:var(--bg-primary);z-index:10;flex-shrink:0;min-height:64px;flex-wrap:wrap; padding-top: max(10px, env(safe-area-inset-top));}
 .hdr-title{font-family:var(--font-display);font-size:16px;font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.2px}
 .hdr-plan{font-size:10px;padding:4px 10px;border-radius:6px;font-weight:800;flex-shrink:0;letter-spacing:.5px}
