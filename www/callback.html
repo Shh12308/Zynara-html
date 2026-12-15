@@ -2,9 +2,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Logging in...</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#08080c">
+
+<title>HeloXAI – Logging in</title>
 
 <style>
 :root {
@@ -19,30 +21,46 @@
 
 * {
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 body {
   background: var(--bg-primary);
   color: var(--text-primary);
-  font-family: sans-serif;
+  font-family: Arial, sans-serif;
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  margin: 0;
+  padding: 20px;
 }
 
 .box {
   text-align: center;
-  width: 90%;
+  width: 100%;
   max-width: 420px;
+  padding: 30px;
+  background: var(--bg-secondary);
+  border: 1px solid rgba(255,255,255,.06);
+  border-radius: 16px;
+}
+
+.logo {
+  font-size: 27px;
+  font-weight: 700;
+  margin-bottom: 30px;
+}
+
+.logo span {
+  color: var(--accent);
 }
 
 .spinner {
   width: 42px;
   height: 42px;
-  margin: 0 auto 20px;
-  border: 4px solid var(--bg-secondary);
+  margin: 0 auto 22px;
+  border: 4px solid #292932;
   border-top-color: var(--accent);
   border-radius: 50%;
   animation: spin 1s linear infinite;
@@ -57,25 +75,40 @@ body {
 #status {
   color: var(--text-secondary);
   margin-bottom: 18px;
+  line-height: 1.6;
 }
 
 #error {
   display: none;
-  background: var(--bg-secondary);
-  border: 1px solid var(--error);
-  padding: 14px;
+  background: rgba(239,68,68,.08);
+  border: 1px solid rgba(239,68,68,.3);
+  padding: 16px;
   border-radius: var(--radius);
-  color: #ff6b6b;
+  color: #ff7777;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
 button {
-  margin-top: 12px;
-  padding: 10px 18px;
+  margin-top: 18px;
+  padding: 12px 22px;
   border: none;
   border-radius: var(--radius);
   background: var(--accent);
   color: white;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
+}
+
+button:hover {
+  background: #059669;
+}
+
+.footer {
+  margin-top: 25px;
+  font-size: 12px;
+  color: #666675;
 }
 </style>
 </head>
@@ -84,15 +117,26 @@ button {
 
 <div class="box">
 
+  <div class="logo">
+    HeloX<span>AI</span>
+  </div>
+
   <div class="spinner" id="spinner"></div>
 
   <div id="status">
-    Completing login...
+    Connecting to your account...
   </div>
 
   <div id="error">
-    <div id="error-msg">Login failed</div>
-    <button onclick="location.reload()">Try Again</button>
+    <div id="error-msg">Login failed.</div>
+
+    <button id="return-btn" type="button">
+      Return to login
+    </button>
+  </div>
+
+  <div class="footer">
+    Secure authentication powered by Supabase
   </div>
 
 </div>
@@ -105,15 +149,25 @@ import {
   createClient
 } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
+
+/* =====================================
+   ELEMENTS
+===================================== */
+
 const statusEl = document.getElementById("status");
 const errorEl = document.getElementById("error");
 const errorMsg = document.getElementById("error-msg");
 const spinner = document.getElementById("spinner");
+const returnBtn = document.getElementById("return-btn");
 
-const supabaseUrl = window.__ENV__?.SUPABASE_URL;
-const supabaseKey = window.__ENV__?.SUPABASE_ANON_KEY;
 
-function showError(message, allowReload = true) {
+/* =====================================
+   ERROR HANDLING
+===================================== */
+
+function showError(message) {
+
+  console.error("HeloXAI Auth Error:", message);
 
   spinner.style.display = "none";
   statusEl.style.display = "none";
@@ -121,64 +175,107 @@ function showError(message, allowReload = true) {
 
   errorMsg.textContent = message;
 
-  if (!allowReload) {
-    errorEl.querySelector("button").style.display = "none";
-  }
 }
 
-if (!supabaseUrl || !supabaseKey) {
+returnBtn.addEventListener("click", () => {
+
+  window.location.replace("/");
+
+});
+
+
+/* =====================================
+   SUPABASE CONFIGURATION
+===================================== */
+
+const ENV = window.__ENV__;
+
+if (
+  !ENV ||
+  !ENV.SUPABASE_URL ||
+  !ENV.SUPABASE_ANON_KEY
+) {
 
   showError(
-    "Missing Supabase environment configuration.",
-    false
+    "Supabase configuration is missing. Please contact support."
   );
 
-  throw new Error("Missing Supabase configuration");
+  throw new Error("Missing Supabase configuration.");
+
 }
 
+
+/* =====================================
+   SUPABASE CLIENT
+===================================== */
+
 const supabase = createClient(
-  supabaseUrl,
-  supabaseKey,
+
+  ENV.SUPABASE_URL,
+
+  ENV.SUPABASE_ANON_KEY,
+
   {
+
     auth: {
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: true,
+
       flowType: "pkce",
+
+      persistSession: true,
+
+      autoRefreshToken: true,
+
+      detectSessionInUrl: false,
+
       storage: window.localStorage
+
     }
+
   }
+
 );
 
-async function run() {
+
+/* =====================================
+   AUTHENTICATION
+===================================== */
+
+async function runAuthentication() {
 
   try {
 
-    statusEl.textContent = "Processing authentication...";
+    statusEl.textContent = "Processing your authentication...";
 
     const url = new URL(window.location.href);
 
     const code = url.searchParams.get("code");
 
+    const authError = url.searchParams.get("error");
+
     const errorDescription =
       url.searchParams.get("error_description");
 
-    const authError =
-      url.searchParams.get("error");
 
-    // Check for authentication errors
+    /* ---------------------------------
+       CHECK OAUTH ERRORS
+    --------------------------------- */
 
     if (authError) {
+
       throw new Error(
         errorDescription || authError
       );
+
     }
 
-    // Handle PKCE authentication callback
+
+    /* ---------------------------------
+       EXCHANGE PKCE AUTHORIZATION CODE
+    --------------------------------- */
 
     if (code) {
 
-      statusEl.textContent = "Verifying login...";
+      statusEl.textContent = "Verifying your login...";
 
       const {
         data,
@@ -186,112 +283,146 @@ async function run() {
       } = await supabase.auth.exchangeCodeForSession(code);
 
       if (error) {
+
         throw error;
+
       }
 
-      if (!data?.session) {
+      if (!data || !data.session) {
+
         throw new Error(
           "Unable to establish your login session."
         );
+
       }
 
-      // Remove authentication code from URL
-
-      window.history.replaceState(
-        {},
-        document.title,
-        window.location.pathname
-      );
     }
 
-    // Handle implicit-flow callback.
-    // Supabase detects and processes URL tokens automatically.
 
-    statusEl.textContent = "Checking session...";
+    /* ---------------------------------
+       CHECK AUTHENTICATED SESSION
+    --------------------------------- */
+
+    statusEl.textContent = "Checking your account...";
 
     const {
-      data,
-      error
+
+      data: sessionData,
+
+      error: sessionError
+
     } = await supabase.auth.getSession();
 
-    if (error) {
-      throw error;
+
+    if (sessionError) {
+
+      throw sessionError;
+
     }
 
-    const session = data?.session;
+    const session = sessionData?.session;
+
     const user = session?.user;
+
 
     if (!session || !user) {
 
       throw new Error(
-        "No active session found. Your login link may have expired. Please request a new one."
+        "No active session found. Your login may have expired. Please try again."
       );
 
     }
 
-    // Check account status
 
-    statusEl.textContent = "Checking account...";
+    /* ---------------------------------
+       CHECK USER ACCOUNT STATUS
+    --------------------------------- */
+
+    statusEl.textContent = "Checking account permissions...";
 
     const {
+
       data: profile,
+
       error: profileError
+
     } = await supabase
+
       .from("users")
+
       .select("is_banned")
+
       .eq("id", user.id)
+
       .maybeSingle();
 
+
     if (profileError) {
+
       console.warn(
         "Account status check failed:",
         profileError
       );
+
     }
+
 
     if (profile?.is_banned === true) {
 
       await supabase.auth.signOut();
 
-      showError("Your account has been suspended.");
+      throw new Error(
+        "Your account has been suspended."
+      );
 
-      return;
     }
 
-    // Successful authentication
+
+    /* ---------------------------------
+       LOGIN SUCCESSFUL
+    --------------------------------- */
 
     statusEl.textContent = "Login successful! Redirecting...";
 
-    // Clean URL
+
+    // Remove the OAuth authorization code
+    // from the browser address bar.
 
     window.history.replaceState(
+
       {},
+
       document.title,
+
       window.location.pathname
+
     );
 
-    setTimeout(() => {
 
-      window.location.replace("/index.html");
+    // Redirect to HeloXAI homepage.
 
-    }, 700);
+    window.location.replace("/index.html");
+
 
   } catch (error) {
 
-    console.error(
-      "Authentication error:",
-      error
-    );
-
     showError(
-      error.message || "Login failed. Please try again."
+
+      error.message ||
+      "Authentication failed. Please try again."
+
     );
 
   }
 
 }
 
-run();
+
+/* =====================================
+   START AUTHENTICATION
+===================================== */
+
+runAuthentication();
 
 </script>
 
