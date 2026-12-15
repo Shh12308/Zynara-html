@@ -2,7 +2,7 @@
 // Never put Supabase service-role keys, Stripe secret keys, or other server secrets here.
 window.__ENV__ = {
   SUPABASE_URL: "https://acbnqeeukfxewiqswgbw.supabase.co",
-  SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJIUzI1NiIsInJlZiI6ImFjYm5xZWV1a3Zpc3F3Z2J3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQzMDY5MzIsImV4cCI6MjA4OTg4MjkzMn0.bwkZs0yqNAooAh6cV16dcwZwNz_5H5xvAu7eiQtR4wE",
+  SUPABASE_ANON_KEY: "sb_publishable_AJlmhw0rp7XqbjlPRlkH_Q_FNj2S1Lg",
   FREE_AI_URL: "https://api.heloxai.xyz",
   PREMIUM_AI_URL: "https://billy-free-ai-production.up.railway.app",
   TURNSTILE_SITE_KEY: "0x4AAAAAACxvfQw84rEK9JtR",
