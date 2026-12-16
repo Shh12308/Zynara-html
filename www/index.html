@@ -2690,80 +2690,30 @@ var _mermaidRunning = false;
 function processMermaid(element) {
     if (!window.mermaid || !element || !element.isConnected) return;
     if (_mermaidRunning) return;
-
     var codeElements = element.querySelectorAll('code.language-mermaid');
     if (!codeElements.length) return;
-
     _mermaidRunning = true;
-
     var pending = Array.from(codeElements);
-
     function next() {
-        if (!pending.length) {
-            _mermaidRunning = false;
-            return;
-        }
-
+        if (!pending.length) { _mermaidRunning = false; return; }
         var block = pending.shift();
-
-        if (!block || !block.isConnected) {
-            next();
-            return;
-        }
-
         var pre = block.parentElement;
-
-        if (!pre || !pre.isConnected || !pre.parentElement) {
-            next();
-            return;
-        }
-
-        // Remember the original parent to prevent stale replacements.
-        var parent = pre.parentElement;
-
+        if (!pre || !pre.parentElement || !pre.isConnected) { next(); return; }
         var code = block.textContent.trim();
-
-        if (!code) {
-            next();
-            return;
-        }
-
-        var id = 'mermaid-' +
-            Math.random().toString(36).substr(2, 9);
-
+        if (!code) { next(); return; }
+        var id = 'mermaid-' + Math.random().toString(36).substr(2, 9);
         try {
             mermaid.render(id, code).then(function(result) {
-
-                // Recheck DOM references after asynchronous rendering.
-                if (
-                    pre.isConnected &&
-                    parent.isConnected &&
-                    pre.parentElement === parent &&
-                    element.isConnected
-                ) {
+                if (pre && pre.parentElement && pre.isConnected) {
                     var div = document.createElement('div');
                     div.className = 'mermaid mermaid-rendered';
                     div.innerHTML = result.svg;
-
-                    // Replace only the original code block.
-                    if (pre.parentElement === parent) {
-                        parent.replaceChild(div, pre);
-                    }
+                    pre.parentElement.replaceWith(div);
                 }
-
                 next();
-
-            }).catch(function(err) {
-                console.error('[HeloXAi] Mermaid render error:', err);
-                next();
-            });
-
-        } catch (err) {
-            console.error('[HeloXAi] Mermaid error:', err);
-            next();
-        }
+            }).catch(function(err) { next(); });
+        } catch (e) { next(); }
     }
-
     next();
 }
 
@@ -2866,33 +2816,12 @@ function prepareStreamingMarkdown(source) {
 
 function renderStreamingMarkdown(idx, text) {
   var el = $('mc-' + idx);
-  if (!el || !el.isConnected) return;
-
-  try {
-    var renderSource = prepareStreamingMarkdown(text);
-    _mdCache.delete(renderSource);
-
-    var rendered = md(renderSource);
-    if (typeof rendered !== 'string') {
-      console.error('Markdown renderer returned invalid output:', rendered);
-      return;
-    }
-
-    el.innerHTML = rendered;
-
-    cancelAnimationFrame(_streamMathRAF);
-    _streamMathRAF = requestAnimationFrame(function () {
-      if (el.isConnected) {
-        try {
-          applyMath(el);
-        } catch (err) {
-          console.error('Streaming math rendering error:', err);
-        }
-      }
-    });
-  } catch (err) {
-    console.error('Streaming Markdown error:', err);
-  }
+  if (!el) return;
+  var renderSource = prepareStreamingMarkdown(text);
+  _mdCache.delete(renderSource);
+  el.innerHTML = md(renderSource);
+  cancelAnimationFrame(_streamMathRAF);
+  _streamMathRAF = requestAnimationFrame(function () { applyMath(el); });
 }
 
 function finalizeMessageMarkdown(idx) {
@@ -3305,67 +3234,77 @@ async function downloadResource(url) {
 
 function showWelcome(){$('welcomeEl').style.display='flex';$('msgsEl').style.display='none';}
 function showMsgs(){$('welcomeEl').style.display='none';$('msgsEl').style.display='block';}
-function renderChatList() {
-    var el = $('chatListItems');
-    if (!el) return;
+function renderChatList(){
+  var el=$('chatListItems');if(!el)return;
+  if(!S.chatListData.length){el.innerHTML='<span style="color:var(--text-muted);font-size:12px;padding:6px 12px;display:block">No conversations yet</span>';return;}
+  var sorted = S.chatListData.slice().sort(function(a, b) {
+    if (!!b.pinned !== !!a.pinned) return !!b.pinned - !!a.pinned;
+    return new Date(b.updated_at) - new Date(a.updated_at);
+  });
+  var html='';
+  sorted.forEach(function(c){
+    html+='<button class="cl-item'+(c.id===S.chatId?' active':'')+(c.pinned?' pinned':'')+'" data-cid="'+c.id+'">';
+    html+='<i class="fa-regular fa-message"></i>';
+    if(c.pinned) html+='<i class="fa-solid fa-thumbtack" style="color:var(--accent);font-size:10px;margin-right:-4px"></i>';
+    html+='<span class="cl-title">'+esc(c.title)+'</span>';
+    html+='<span class="cl-time">'+ago(c.updated_at)+'</span>';
+    html+='<button type="button" class="cl-del" data-act="pin" data-cid="'+c.id+'" aria-label="Pin"><i class="fa-solid fa-thumbtack"></i></button>';
+    html+='<button type="button" class="cl-del" data-act="rename" data-cid="'+c.id+'" aria-label="Rename"><i class="fa-solid fa-pen"></i></button>';
+    html+='<button type="button" class="cl-del" data-del-cid="'+c.id+'" aria-label="Delete"><i class="fa-solid fa-trash"></i></button>';
+    html+='</button>';
+  });
+  el.innerHTML=html;
+}
+function buildImgHtml(imgs){
+  if(!imgs||!imgs.length)return '';
+  var cls=imgs.length===1?'single':'multi';
+  var html='<div class="msg-imgs">';
+  imgs.forEach(function(img){
+      var src = img.dataUrl || img.url;
+      var isVideo = (img.type === 'video' || (img.url && (img.url.includes('.mp4') || img.url.includes('.webm'))));
+      if(isVideo) { html+='<div class="msg-img-item '+cls+'"><video src="'+src+'" controls autoplay loop muted playsinline style="width:100%;height:100%;object-fit:cover"></video></div>'; }
+      else { html+='<div class="msg-img-item '+cls+'" data-msg-img="'+esc(src)+'"><img src="'+src+'" alt="'+esc(img.name||'Image')+'" loading="lazy"></div>'; }
+  });
+  return html+'</div>';
+}
 
-    if (!S.chatListData.length) {
-        el.innerHTML =
-            '<span style="color:var(--text-muted);font-size:12px;padding:6px 12px;display:block">No conversations yet</span>';
-        return;
-    }
+function buildMessageHtml(m, i) {
+  var isAi = m.role === 'assistant';
+  var html = '<div class="msg ' + (isAi ? 'ai-msg' : 'user-msg') + '" data-i="' + i + '">';
 
-    var sorted = S.chatListData.slice().sort(function(a, b) {
-        if (!!b.pinned !== !!a.pinned) {
-            return Number(!!b.pinned) - Number(!!a.pinned);
-        }
-        return new Date(b.updated_at) - new Date(a.updated_at);
-    });
-
-    var html = '';
-
-    sorted.forEach(function(c) {
-        var cid = esc(String(c.id));
-        var title = esc(String(c.title || 'New conversation'));
-
-        html += '<div class="cl-item' +
-            (c.id === S.chatId ? ' active' : '') +
-            (c.pinned ? ' pinned' : '') +
-            '" data-cid="' + cid + '">';
-
-        // Conversation title / open action
-        html += '<button type="button" class="cl-open" data-open-cid="' +
-            cid + '" aria-label="Open conversation">';
-
-        html += '<i class="fa-regular fa-message"></i>';
-
-        if (c.pinned) {
-            html += '<i class="fa-solid fa-thumbtack" style="color:var(--accent);font-size:10px;margin-right:-4px"></i>';
-        }
-
-        html += '<span class="cl-title">' + title + '</span>';
-        html += '<span class="cl-time">' + esc(String(ago(c.updated_at))) + '</span>';
-        html += '</button>';
-
-        // Pin
-        html += '<button type="button" class="cl-del" data-act="pin" data-cid="' +
-            cid + '" aria-label="Pin conversation">';
-        html += '<i class="fa-solid fa-thumbtack"></i></button>';
-
-        // Rename
-        html += '<button type="button" class="cl-del" data-act="rename" data-cid="' +
-            cid + '" aria-label="Rename conversation">';
-        html += '<i class="fa-solid fa-pen"></i></button>';
-
-        // Delete
-        html += '<button type="button" class="cl-del" data-del-cid="' +
-            cid + '" aria-label="Delete conversation">';
-        html += '<i class="fa-solid fa-trash"></i></button>';
-
-        html += '</div>';
-    });
-
-    el.innerHTML = html;
+  if (isAi) {
+    html += '<div class="msg-inner">';
+    html += '  <div class="msg-label"><span class="ai-dot"></span> HeloXAi <span id="ai-status-' + i + '" class="ai-status"></span></div>';
+    html += '  <div id="mc-' + i + '" class="msg-ct"></div>';
+    html += '  <div id="mi-' + i + '" class="msg-imgs"></div>';
+    html += '  <div class="msg-acts">';
+    html += '    <button class="ma" data-act="copy" data-i="' + i + '" data-tip="Copy" aria-label="Copy response"><i class="fa-regular fa-copy"></i></button>';
+    html += '    <button class="ma" data-act="copy-code" data-i="' + i + '" data-tip="Copy code" aria-label="Copy code blocks"><i class="fa-solid fa-code"></i></button>';
+    html += '    <button class="ma" data-act="export-md" data-i="' + i + '" data-tip="Export Markdown" aria-label="Export as Markdown"><i class="fa-solid fa-file-arrow-down"></i></button>';
+    html += '    <button class="ma' + (m.liked ? ' liked' : '') + '" data-act="like" data-i="' + i + '" data-tip="Good response" aria-label="Like"><i class="fa-regular fa-thumbs-up"></i></button>';
+    html += '    <button class="ma' + (m.disliked ? ' disliked' : '') + '" data-act="dislike" data-i="' + i + '" data-tip="Bad response" aria-label="Dislike"><i class="fa-regular fa-thumbs-down"></i></button>';
+    html += '    <button class="ma' + (isAuthed() ? '' : ' locked') + '" data-act="voice" data-i="' + i + '" data-tip="Read aloud" aria-label="Read aloud"><i class="fa-solid fa-volume-high"></i></button>';
+    html += '    <button class="ma" data-act="retry" data-i="' + i + '" data-tip="Retry" aria-label="Retry"><i class="fa-solid fa-rotate-right"></i></button>';
+    html += '  </div>';
+    html += '  <div class="msg-time">' + esc(m.time || '') + '</div>';
+    html += '</div>';
+  } else {
+    html += '<div class="msg-inner">';
+    html += '  <div class="msg-label">You</div>';
+    html += '  <div class="msg-bubble">';
+    html += '    <div class="msg-text-wrapper" id="mtw-' + m.id + '">' + esc(m.content) + '</div>';
+    html += '    <button class="msg-toggle-btn" id="mtb-' + m.id + '">Show more</button>';
+    if (m.images && m.images.length) html += buildImgHtml(m.images);
+    html += '  </div>';
+    html += '  <div class="msg-acts">';
+    html += '    <button class="ma" data-act="copy" data-i="' + i + '" data-tip="Copy" aria-label="Copy"><i class="fa-regular fa-copy"></i></button>';
+    html += '    <button class="ma" data-act="edit" data-i="' + i + '" data-tip="Edit" aria-label="Edit and resend"><i class="fa-solid fa-pen"></i></button>';
+    html += '  </div>';
+    html += '  <div class="msg-time">' + esc(m.time || '') + '</div>';
+    html += '</div>';
+  }
+  html += '</div>';
+  return html;
 }
 
 function renderAll(){
