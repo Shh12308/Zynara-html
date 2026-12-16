@@ -1888,64 +1888,6 @@ main{background:#212121}
   .msg.user-msg .msg-inner{max-width:94%}
   .chatbar{border-radius:22px;padding:8px 9px}
 }
-  /* HeloXAI — full-screen layout */
-html,
-body {
-    width: 100%;
-    height: 100%;
-    min-height: 100%;
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-}
-
-body {
-    display: flex;
-    flex-direction: row;
-    min-width: 0;
-}
-
-.sidebar {
-    flex: 0 0 var(--sidebar-w);
-    height: 100dvh;
-    min-height: 0;
-}
-
-main {
-    flex: 1 1 0;
-    width: auto;
-    min-width: 0;
-    height: 100dvh;
-    min-height: 0;
-    overflow: hidden;
-}
-
-.msgs-wrap {
-    flex: 1 1 auto;
-    width: 100%;
-    min-width: 0;
-    min-height: 0;
-    overflow-y: auto;
-    overflow-x: hidden;
-}
-
-.msgs-inner {
-    width: 100%;
-    max-width: var(--msg-max);
-    margin: 0 auto;
-}
-
-/* Small screens */
-@media (max-width: 768px) {
-    body {
-        flex-direction: row;
-    }
-
-    main {
-        width: 100%;
-        height: 100dvh;
-    }
-}
 
 </style>
 </head>
