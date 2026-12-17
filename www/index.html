@@ -2838,13 +2838,24 @@ function toggleSB(open){S.sbOpen=typeof open==='boolean'?open:!S.sbOpen;$('sideb
 function openLinkModal(url){S.activeLinkUrl=url;$('lmUrlText').textContent=url;$('lmOpenExternal').href=url;$('linkModal').classList.add('on');}
 function closeLinkModal(){$('linkModal').classList.remove('on');S.activeLinkUrl='';}
 var activeHtmlPreviewCode = '';
-function renderHtmlPreview(){
-  var frame=$('htmlPreviewFrame');
-  if(!frame)return;
-  // Keep the preview isolated from the parent application.
-  var doc=frame.contentWindow.document;
-  doc.open(); doc.write(activeHtmlPreviewCode); doc.close();
+
+function renderHtmlPreview() {
+    var frame = $('htmlPreviewFrame');
+
+    if (!frame) {
+        console.error('[HeloXAi] HTML preview iframe not found.');
+        return;
+    }
+
+    try {
+        // Use the browser's native iframe HTML preview mechanism.
+        frame.srcdoc = activeHtmlPreviewCode || '<!DOCTYPE html><html><body></body></html>';
+    } catch (err) {
+        console.error('[HeloXAi] HTML preview failed:', err);
+        toast('Unable to render HTML preview.', 'err');
+    }
 }
+
 function setHtmlPreviewFullscreen(fullscreen){
   var panel=$('htmlPreviewPanel');
   var btn=$('toggleHtmlPrevSize');
