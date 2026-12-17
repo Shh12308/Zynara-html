@@ -3496,33 +3496,72 @@ function streamRes(res, onChunk, onDone, onMedia, onStatus, onImageEvent) {
         } catch (e) {}
     }
 
-    function pump() {
+
+function pump() {
+    var pendingEvents = [];
+    var flushTimer = null;
+
+    function flushEvents() {
+        if (flushTimer) {
+            clearTimeout(flushTimer);
+            flushTimer = null;
+        }
+
+        if (pendingEvents.length) {
+            var events = pendingEvents.splice(0);
+            events.forEach(processChunk);
+        }
+    }
+
+    function scheduleFlush() {
+        if (!flushTimer) {
+            flushTimer = setTimeout(flushEvents, 25);
+        }
+    }
+
+    function pumpRead() {
         return reader.read().then(function (result) {
             if (result.done) {
-                // Flush any bytes still held by TextDecoder and normalize SSE line endings.
                 buffer += decoder.decode();
                 buffer = buffer.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-                if (buffer.trim() && !finished) { processChunk(buffer); }
+
+                if (buffer.trim() && !finished) {
+                    pendingEvents.push(buffer);
+                    buffer = '';
+                }
+
+                flushEvents();
+
                 if (!finished) onDone();
                 return;
             }
+
             buffer += decoder.decode(result.value, { stream: true });
-            // FastAPI emits SSE events separated by a blank line. Normalize CRLF as
-            // some browsers/proxies can expose Windows-style line endings.
             buffer = buffer.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+
             var parts = buffer.split('\n\n');
             buffer = parts.pop();
-            parts.forEach(processChunk);
-            return pump();
+
+            parts.forEach(function (part) {
+                pendingEvents.push(part);
+            });
+
+            scheduleFlush();
+
+            return pumpRead();
         }).catch(function (err) {
-            // Do not silently turn a broken network stream into a successful response.
-            // The caller's catch handler can now show the error and preserve diagnostics.
+            if (flushTimer) clearTimeout(flushTimer);
+
+            flushEvents();
+
             console.error('Stream read error:', err);
             throw err;
         });
     }
-    return pump();
-}  
+
+    return pumpRead();
+}
+return pump();
 
 async function sendMsg(text){
   var t=text||$('cbInput').value.trim();
