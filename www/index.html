@@ -3444,208 +3444,85 @@ function doSTT(blob){
     .catch(function(e){ handleError(e, 'Voice Recognition'); });
 }
 
-
 function streamRes(res, onChunk, onDone, onMedia, onStatus, onImageEvent) {
     if (!res.body || typeof res.body.getReader !== 'function') {
-        return res.text().then(function (text) {
-            if (text) onChunk(text);
-            onDone();
-        });
+        return res.text().then(function (t) { onChunk(t); onDone(); });
     }
-
     var reader = res.body.getReader();
     var decoder = new TextDecoder('utf-8');
     var buffer = '';
     var finished = false;
-    var failed = false;
 
-    function finish() {
-        if (finished) return;
-        finished = true;
-
+    function processChunk(line) {
+        line = line.trim();
+        if (!line) return;
+        if (line.startsWith('data:')) { line = line.slice(5).trim(); }
+        if (line === '[DONE]') { onDone(); finished = true; return; }
         try {
-            onDone();
-        } catch (err) {
-            console.error('SSE completion callback failed:', err);
-        }
-    }
+            var json = JSON.parse(line);
 
-    function dispatchEvent(block) {
-        if (finished || !block) return;
-
-        var lines = block.split('\n');
-        var dataLines = [];
-
-        lines.forEach(function (line) {
-            if (line.startsWith('data:')) {
-                dataLines.push(line.slice(5).replace(/^ /, ''));
+            if (json.type === 'image_generating') {
+                if (typeof onImageEvent === 'function') onImageEvent(json);
+                return;
             }
-        });
-
-        if (!dataLines.length) return;
-
-        var data = dataLines.join('\n').trim();
-        if (!data) return;
-
-        if (data === '[DONE]') {
-            finish();
-            return;
-        }
-
-        var json;
-
-        try {
-            json = JSON.parse(data);
-        } catch (err) {
-            console.error('Invalid SSE JSON:', data, err);
-            return;
-        }
-
-        try {
-            switch (json.type) {
-                case 'text_delta':
-                    if (json.content) onChunk(json.content);
-                    break;
-
-                case 'image_generating':
-                case 'image_progress':
-                case 'image_generated':
-                case 'image_error':
-                    if (typeof onImageEvent === 'function') {
-                        onImageEvent(json);
-                    }
-                    break;
-
-                case 'search_results':
-                case 'media':
-                    if (typeof onMedia === 'function') {
-                        onMedia(json);
-                    }
-                    break;
-
-                case 'status':
-                    if (typeof onStatus === 'function') {
-                        onStatus(json.message);
-                    }
-                    break;
-
-                case 'done':
-                    finish();
-                    break;
-
-                default:
-                    var text = json.token ||
-                        json.text ||
-                        (json.delta && json.delta.content) ||
-                        '';
-
-                    if (text) onChunk(text);
-                    break;
+            if (json.type === 'image_progress') {
+                if (typeof onImageEvent === 'function') onImageEvent(json);
+                return;
             }
-        } catch (err) {
-            console.error('SSE event handler failed:', err);
-        }
-    }
+            if (json.type === 'image_generated') {
+                if (typeof onImageEvent === 'function') onImageEvent(json);
+                return;
+            }
+            if (json.type === 'image_error') {
+                if (typeof onImageEvent === 'function') onImageEvent(json);
+                return;
+            }
 
-    function processBuffer() {
-        buffer = buffer.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+            if (json.type === 'text_delta') {
+                if (json.content) onChunk(json.content);
+                return;
+            }
 
-        var events = buffer.split('\n\n');
-        buffer = events.pop() || '';
+            if (json.type === 'search_results') {
+                if (typeof onMedia === 'function') onMedia(json);
+                return;
+            }
 
-        events.forEach(dispatchEvent);
+            if (json.type === 'media' && typeof onMedia === 'function') { onMedia(json); return; }
+            if (json.type === 'status' && typeof onStatus === 'function') { onStatus(json.message); return; }
+
+            var text = json.token || json.text || (json.delta && json.delta.content) || '';
+            if (text && json.type !== 'done') { onChunk(text); }
+        } catch (e) {}
     }
 
     function pump() {
         return reader.read().then(function (result) {
             if (result.done) {
-                buffer += decoder.decode();
-                processBuffer();
-
-                if (buffer.trim() && !finished) {
-                    dispatchEvent(buffer);
-                }
-
-                finish();
-                return;
-            }
-
-            buffer += decoder.decode(result.value, {
-                stream: true
-            });
-
-            processBuffer();
-
-            if (finished) {
-                return reader.cancel().catch(function () {});
-            }
-
-            return pump();
-        }).catch(function (err) {
-            if (finished) return;
-
-            failed = true;
-
-            console.error('SSE stream failed:', {
-                name: err && err.name,
-                message: err && err.message,
-                stack: err && err.stack
-            });
-
-            throw err;
-        });
-    }
-
-    return pump().finally(function () {
-        if (!failed && !finished) {
-            finish();
-        }
-    });
-}
-
-    function pumpRead() {
-        return reader.read().then(function (result) {
-            if (result.done) {
+                // Flush any bytes still held by TextDecoder and normalize SSE line endings.
                 buffer += decoder.decode();
                 buffer = buffer.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-
-                if (buffer.trim() && !finished) {
-                    pendingEvents.push(buffer);
-                    buffer = '';
-                }
-
-                flushEvents();
-
+                if (buffer.trim() && !finished) { processChunk(buffer); }
                 if (!finished) onDone();
                 return;
             }
-
             buffer += decoder.decode(result.value, { stream: true });
+            // FastAPI emits SSE events separated by a blank line. Normalize CRLF as
+            // some browsers/proxies can expose Windows-style line endings.
             buffer = buffer.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-
             var parts = buffer.split('\n\n');
             buffer = parts.pop();
-
-            parts.forEach(function (part) {
-                pendingEvents.push(part);
-            });
-
-            scheduleFlush();
-
-            return pumpRead();
+            parts.forEach(processChunk);
+            return pump();
         }).catch(function (err) {
-            if (flushTimer) clearTimeout(flushTimer);
-
-            flushEvents();
-
+            // Do not silently turn a broken network stream into a successful response.
+            // The caller's catch handler can now show the error and preserve diagnostics.
             console.error('Stream read error:', err);
             throw err;
         });
     }
-
-    return pumpRead();
-}
-return pump();
+    return pump();
+}  
 
 async function sendMsg(text){
   var t=text||$('cbInput').value.trim();
