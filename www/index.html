@@ -17,6 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/atom-one-dark.min.css">
@@ -2012,6 +2013,28 @@ main{background:#212121}
   </div>
   <input type="file" id="fileInput" style="display:none" accept="image/*,video/*,application/pdf,text/*" multiple>
 </main>
+
+  <div id="chat-response"></div>
+
+<script>
+function displayAIResponse(message) {
+    const container = document.getElementById("chat-response");
+
+    container.innerHTML = marked.parse(message);
+
+    container.querySelectorAll("img").forEach(img => {
+        img.style.maxWidth = "100%";
+        img.style.height = "auto";
+        img.style.borderRadius = "12px";
+        img.style.margin = "12px 0";
+
+        img.onerror = function() {
+            this.alt = "Image could not be loaded";
+            this.style.display = "none";
+        };
+    });
+}
+</script>
 
 <div class="as-ov" id="asOv"></div>
 <div class="as" id="asSheet">
