@@ -258,87 +258,8 @@
 <body>
 
   <header>
-    <h1>HeloxAi Support Hub</h1>
-    <p class="subtitle">Powering the future of AI with community support.</p>
+    <h1>404</h1>
+    
   </header>
-
-  <main>
-    <!-- Crypto Donation Section -->
-    <section class="card" style="grid-row: span 2;">
-      <h2>💎 Crypto Donations</h2>
-      <p>Support the development of HeloxAi directly via cryptocurrency. Your contribution fuels innovation, server costs, and new features.</p>
-      
-      <ul>
-        <li><strong>🚀 Development:</strong> Accelerate platform updates and AI model training.</li>
-        <li><strong>🛡️ Infrastructure:</strong> High-performance servers and advanced security.</li>
-        <li><strong>🌍 Community:</strong> Funding open-source tools and community events.</li>
-      </ul>
-
-      <p style="margin-top: 1rem; color: #fff;"><strong>Ethereum (ERC-20) / USDT:</strong></p>
-      
-      <div class="wallet-box" id="walletAddress" title="Click to copy">
-        
-        <span class="copy-hint" onclick="copyToClipboard()">COPY</span>
-      </div>
-
-      <p style="font-size: 0.85rem; margin-top: -10px; margin-bottom: 20px; color: var(--muted);">
-        * Ensure you are sending on the Ethereum Network (ERC20).
-      </p>
-
-      <button class="btn" onclick="copyToClipboard()">
-        <i class="fa-regular fa-copy"></i> Copy Wallet Address
-      </button>
-    </section>
-
-    <!-- NFT Section -->
-    <section class="card">
-      <h2>🎨 NFT Collection</h2>
-      <p>Own a piece of the HeloxAi ecosystem. Our NFTs grant exclusive access to future beta features and community channels.</p>
-      <a href="https://rarible.com/404" target="_blank" class="btn btn-secondary">
-        View Collection on Rarible
-      </a>
-    </section>
-
-
-  <footer>
-    &copy; 2025 HeloxAi. Built with intelligence. <br>
-    <span style="font-size: 0.8rem; opacity: 0.6;">Crypto donations are non-refundable.</span>
-  </footer>
-
-  <script>
-    function copyToClipboard() {
-      const address = document.getElementById('walletAddress').innerText.replace('COPY', '').trim();
-      navigator.clipboard.writeText(address).then(() => {
-        const btn = document.querySelector('.copy-hint') || document.querySelector('button');
-        const originalText = btn.innerHTML;
-        
-        // Visual Feedback
-        if(btn.classList.contains('copy-hint')) {
-            btn.innerText = 'COPIED!';
-            btn.style.background = 'var(--primary)';
-            btn.style.color = '#000';
-        } else {
-            btn.innerText = 'Address Copied!';
-            btn.style.background = 'var(--primary)';
-            btn.style.color = '#000';
-        }
-
-        setTimeout(() => {
-            if(btn.classList.contains('copy-hint')){
-                btn.innerHTML = 'COPY';
-                btn.style.background = '';
-                btn.style.color = '';
-            } else {
-                btn.innerHTML = '<i class="fa-regular fa-copy"></i> Copy Wallet Address';
-                btn.style.background = '';
-                btn.style.color = '';
-            }
-        }, 2000);
-      }).catch(err => {
-        console.error('Failed to copy: ', err);
-        alert('Failed to copy address. Please select and copy manually.');
-      });
-    }
-  </script>
 </body>
 </html>
