@@ -643,11 +643,37 @@ textarea.field {
 
   // Your env.js should initialise window.supabase.
   // Use the Supabase client created by env.js
-const db = window.supabaseClient || window.db;
+// =================================
+// SUPABASE INITIALIZATION
+// =================================
 
-if (!db || !db.auth) {
-  console.error("Supabase client is not initialized.");
+const ENV = window.__ENV__;
+
+if (!ENV?.SUPABASE_URL || !ENV?.SUPABASE_ANON_KEY) {
+  throw new Error(
+    "Supabase configuration missing. Check whether env.js loaded."
+  );
 }
+
+if (!window.supabase?.createClient) {
+  throw new Error(
+    "Supabase library failed to load. Check the CDN script."
+  );
+}
+
+const db =
+  window.supabaseClient ||
+  window.db ||
+  window.supabase.createClient(
+    ENV.SUPABASE_URL,
+    ENV.SUPABASE_ANON_KEY
+  );
+
+// Make the client available throughout the application
+window.db = db;
+window.supabaseClient = db;
+
+console.log("Supabase initialized:", !!db.auth);
 
   let selectedAmount = 10;
   let selectedMethod = "stripe";
