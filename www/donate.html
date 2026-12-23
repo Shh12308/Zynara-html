@@ -639,10 +639,15 @@ textarea.field {
   // =================================
 
   // Replace with your Railway public domain.
-  const API_URL = "https://YOUR-RAILWAY-DOMAIN.up.railway.app";
+  const API_URL = window.__ENV__.BACKEND_URL;
 
   // Your env.js should initialise window.supabase.
-  const db = window.supabase;
+  // Use the Supabase client created by env.js
+const db = window.supabaseClient || window.db;
+
+if (!db || !db.auth) {
+  console.error("Supabase client is not initialized.");
+}
 
   let selectedAmount = 10;
   let selectedMethod = "stripe";
@@ -718,20 +723,24 @@ textarea.field {
   // =================================
 
   async function getSession() {
-    if (!db) {
-      throw new Error("Supabase configuration is missing.");
-    }
-
-    const { data, error } = await db.auth.getSession();
-
-    if (error) throw error;
-
-    if (!data.session) {
-      throw new Error("Please sign in to donate.");
-    }
-
-    return data.session;
+  if (!db || !db.auth) {
+    throw new Error(
+      "Supabase failed to initialize. Please refresh the page."
+    );
   }
+
+  const { data, error } = await db.auth.getSession();
+
+  if (error) {
+    throw new Error("Unable to check your login: " + error.message);
+  }
+
+  if (!data || !data.session) {
+    throw new Error("Please sign in to HeloxAI before donating.");
+  }
+
+  return data.session;
+}
 
   // =================================
   // START DONATION
