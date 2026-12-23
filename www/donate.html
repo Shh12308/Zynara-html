@@ -1,265 +1,926 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HeloxAi — Crypto & NFT Support</title>
-  <!-- Google Fonts for a modern tech look -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
-  
-  <style>
-    :root {
-      --primary: #00f2ea;
-      --secondary: #7c4dff;
-      --bg: #050505;
-      --card-bg: rgba(20, 20, 25, 0.6);
-      --card-border: rgba(255, 255, 255, 0.08);
-      --text: #ffffff;
-      --muted: #a0a0a0;
-      --glow: 0 0 20px rgba(0, 242, 234, 0.3);
-      --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080910">
+<title>Support HeloxAI</title>
+<meta name="description" content="Support the future of AI. Help HeloxAI grow and improve.">
 
-    body {
-      font-family: 'Outfit', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      margin: 0;
-      padding: 0;
-      text-align: center;
-      line-height: 1.7;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
-      /* Animated Background Mesh */
-      background-image: 
-        radial-gradient(circle at 10% 20%, rgba(124, 77, 255, 0.15) 0%, transparent 40%),
-        radial-gradient(circle at 90% 80%, rgba(0, 242, 234, 0.15) 0%, transparent 40%);
-    }
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="env.js"></script>
 
-    /* Header Styling */
-    header {
-      padding: 2rem 1rem 1rem;
-      position: relative;
-      z-index: 10;
-    }
+<style>
+:root {
+  --bg:#080910;
+  --surface:#10121e;
+  --surface2:#171a29;
+  --border:#282b3c;
+  --text:#f4f5ff;
+  --muted:#9297ac;
+  --accent:#8b5cf6;
+  --accent2:#a78bfa;
+  --green:#36d399;
+  --red:#fb7185;
+}
 
-    h1 {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 2.5rem;
-      font-weight: 700;
-      background: linear-gradient(135deg, #fff 0%, var(--primary) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin: 0;
-      letter-spacing: -1px;
-      text-shadow: 0 0 30px rgba(0, 242, 234, 0.2);
-    }
+* {
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
 
-    .subtitle {
-      color: var(--muted);
-      font-size: 1.1rem;
-      margin-top: 0.5rem;
-      font-weight: 300;
-    }
+body {
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,system-ui,-apple-system,sans-serif;
+  min-height:100vh;
+}
 
-    main {
-      padding: 2rem 1rem 4rem;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 2rem;
-      max-width: 1200px;
-      margin: 0 auto;
-      width: 100%;
-      align-items: start;
-    }
+button,input,textarea {
+  font:inherit;
+}
 
-    /* Advanced Card Styling */
-    .card {
-      background: var(--card-bg);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      padding: 2.5rem;
-      border-radius: 20px;
-      border: 1px solid var(--card-border);
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-      text-align: left;
-      transition: var(--transition);
-      position: relative;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
+button {
+  cursor:pointer;
+}
 
-    .card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, var(--primary), transparent);
-      transform: scaleX(0);
-      transition: transform 0.6s ease;
-    }
+a {
+  color:inherit;
+  text-decoration:none;
+}
 
-    .card:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5), var(--glow);
-      border-color: rgba(0, 242, 234, 0.3);
-    }
+.nav {
+  height:75px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 7%;
+  border-bottom:1px solid var(--border);
+}
 
-    .card:hover::before {
-      transform: scaleX(1);
-    }
+.logo {
+  font-size:23px;
+  font-weight:850;
+  letter-spacing:-1px;
+}
 
-    /* Typography inside cards */
-    .card h2 {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 1.5rem;
-      color: var(--primary);
-      margin-top: 0;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+.logo span {
+  color:var(--accent2);
+}
 
-    p, li {
-      color: #d1d1d1;
-      font-size: 0.95rem;
-    }
+.back {
+  color:var(--muted);
+  font-size:14px;
+}
 
-    ul {
-      padding-left: 20px;
-      margin: 1.5rem 0;
-    }
+.container {
+  width:min(1100px,92%);
+  margin:65px auto;
+}
 
-    li {
-      margin-bottom: 0.8rem;
-    }
+.hero {
+  text-align:center;
+  margin-bottom:45px;
+}
 
-    /* Buttons & Links */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(135deg, var(--secondary), var(--primary));
-      color: #000;
-      text-decoration: none;
-      font-weight: 700;
-      padding: 12px 24px;
-      border-radius: 12px;
-      margin-top: 1.5rem;
-      transition: var(--transition);
-      box-shadow: 0 4px 15px rgba(0, 242, 234, 0.3);
-      border: none;
-      cursor: pointer;
-      width: 100%;
-      font-size: 1rem;
-    }
+.eyebrow {
+  display:inline-block;
+  padding:8px 14px;
+  border:1px solid #6642a5;
+  background:#8b5cf615;
+  color:var(--accent2);
+  border-radius:30px;
+  font-size:12px;
+  margin-bottom:20px;
+}
 
-    .btn:hover {
-      transform: translateY(-2px) scale(1.02);
-      box-shadow: 0 8px 25px rgba(0, 242, 234, 0.5);
-      color: #fff;
-    }
+.hero h1 {
+  font-size:clamp(35px,6vw,57px);
+  font-weight:850;
+  letter-spacing:-2px;
+}
 
-    .btn-secondary {
-      background: transparent;
-      border: 1px solid var(--primary);
-      color: var(--primary);
-      box-shadow: none;
-    }
+.hero h1 span {
+  background:linear-gradient(90deg,#a78bfa,#60a5fa);
+  -webkit-background-clip:text;
+  color:transparent;
+}
 
-    .btn-secondary:hover {
-      background: rgba(0, 242, 234, 0.1);
-      color: #fff;
-    }
+.hero p {
+  color:var(--muted);
+  margin:16px auto 0;
+  max-width:550px;
+  line-height:1.8;
+}
 
-    /* Wallet Address Box */
-    .wallet-box {
-      background: rgba(0, 0, 0, 0.4);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 12px;
-      padding: 1rem;
-      margin: 1.5rem 0;
-      font-family: 'Courier New', monospace;
-      font-size: 0.9rem;
-      color: var(--primary);
-      word-break: break-all;
-      position: relative;
-    }
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:15px;
+  margin-bottom:35px;
+}
 
-    .copy-hint {
-      position: absolute;
-      right: 10px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: rgba(255, 255, 255, 0.1);
-      color: #fff;
-      padding: 4px 8px;
-      border-radius: 6px;
-      font-size: 0.7rem;
-      cursor: pointer;
-      transition: 0.2s;
-    }
+.stat {
+  background:var(--surface);
+  border:1px solid var(--border);
+  padding:20px;
+  border-radius:15px;
+  text-align:center;
+}
 
-    .copy-hint:hover {
-      background: var(--primary);
-      color: #000;
-    }
+.stat strong {
+  display:block;
+  font-size:23px;
+  margin-bottom:5px;
+}
 
-    /* Ko-fi Placeholder Styling */
-    .kofi-placeholder {
-      background: linear-gradient(135deg, rgba(255, 222, 140, 0.1), rgba(255, 222, 140, 0.05));
-      border: 2px dashed rgba(255, 222, 140, 0.3);
-      border-radius: 12px;
-      padding: 2rem;
-      text-align: center;
-      margin-top: 1rem;
-      color: var(--muted);
-      transition: var(--transition);
-    }
+.stat small {
+  color:var(--muted);
+}
 
-    .kofi-placeholder:hover {
-      border-color: var(--primary);
-      background: rgba(0, 242, 234, 0.05);
-    }
+.layout {
+  display:grid;
+  grid-template-columns:1.15fr .85fr;
+  gap:22px;
+}
 
-    .kofi-icon {
-      font-size: 3rem;
-      margin-bottom: 1rem;
-      display: block;
-      filter: drop-shadow(0 0 10px rgba(255, 222, 140, 0.4));
-    }
+.card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:19px;
+  padding:27px;
+}
 
-    /* Footer */
-    footer {
-      margin-top: auto;
-      background: rgba(0, 0, 0, 0.8);
-      backdrop-filter: blur(10px);
-      color: var(--muted);
-      padding: 2rem 1rem;
-      font-size: 0.9rem;
-      border-top: 1px solid var(--card-border);
-    }
+.card h2 {
+  font-size:21px;
+  margin-bottom:8px;
+}
 
-    /* Responsive */
-    @media (max-width: 768px) {
-      h1 { font-size: 2rem; }
-      main { grid-template-columns: 1fr; padding: 1rem; }
-      .card { padding: 1.5rem; }
-    }
-  </style>
+.description {
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.7;
+  margin-bottom:25px;
+}
+
+.amounts {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  margin-bottom:17px;
+}
+
+.amount {
+  border:1px solid var(--border);
+  background:var(--surface2);
+  color:var(--text);
+  border-radius:11px;
+  padding:15px 5px;
+  font-weight:750;
+  transition:.2s;
+}
+
+.amount:hover,.amount.active {
+  border-color:var(--accent);
+  background:#8b5cf626;
+  color:var(--accent2);
+}
+
+.input-label {
+  display:block;
+  color:#c5c7d6;
+  font-size:13px;
+  margin:19px 0 9px;
+}
+
+.field {
+  width:100%;
+  background:#090b14;
+  color:white;
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:13px 14px;
+  outline:none;
+}
+
+.field:focus {
+  border-color:var(--accent);
+}
+
+textarea.field {
+  min-height:90px;
+  resize:vertical;
+}
+
+.custom-amount {
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.custom-amount span {
+  color:var(--muted);
+  font-weight:700;
+}
+
+.methods {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+}
+
+.method {
+  background:var(--surface2);
+  color:white;
+  border:1px solid var(--border);
+  border-radius:11px;
+  padding:15px 10px;
+  text-align:left;
+  font-size:13px;
+  transition:.2s;
+}
+
+.method.active {
+  border-color:var(--accent);
+  background:#8b5cf620;
+}
+
+.method small {
+  display:block;
+  color:var(--muted);
+  margin-top:5px;
+}
+
+.crypto-select {
+  display:none;
+  margin-top:15px;
+}
+
+.checkbox {
+  display:flex;
+  gap:10px;
+  align-items:center;
+  margin-top:18px;
+  font-size:13px;
+  color:#c5c7d6;
+}
+
+.checkbox input {
+  accent-color:var(--accent);
+  width:16px;
+  height:16px;
+}
+
+.donate-btn {
+  width:100%;
+  border:0;
+  background:linear-gradient(100deg,#7c3aed,#6366f1);
+  color:white;
+  padding:16px;
+  border-radius:11px;
+  font-weight:800;
+  margin-top:24px;
+  transition:.2s;
+}
+
+.donate-btn:hover {
+  filter:brightness(1.15);
+  transform:translateY(-1px);
+}
+
+.donate-btn:disabled {
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+.notice {
+  font-size:11px;
+  text-align:center;
+  color:var(--muted);
+  margin-top:14px;
+  line-height:1.6;
+}
+
+.message {
+  display:none;
+  padding:13px;
+  margin-top:15px;
+  border-radius:10px;
+  font-size:13px;
+  line-height:1.6;
+}
+
+.message.error {
+  display:block;
+  color:#fda4af;
+  background:#fb718515;
+  border:1px solid #fb718535;
+}
+
+.message.success {
+  display:block;
+  color:#6ee7b7;
+  background:#36d39915;
+  border:1px solid #36d39935;
+}
+
+.why {
+  display:flex;
+  flex-direction:column;
+  gap:22px;
+  margin-top:25px;
+}
+
+.why-item {
+  display:flex;
+  gap:14px;
+}
+
+.why-icon {
+  min-width:43px;
+  height:43px;
+  border-radius:12px;
+  display:grid;
+  place-items:center;
+  background:#8b5cf61b;
+  font-size:20px;
+}
+
+.why-item h3 {
+  font-size:14px;
+  margin-bottom:5px;
+}
+
+.why-item p {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.6;
+}
+
+.leaderboard {
+  margin-top:22px;
+}
+
+.leaderboard h3 {
+  font-size:16px;
+  margin-bottom:15px;
+}
+
+.donor {
+  display:flex;
+  justify-content:space-between;
+  padding:12px 0;
+  border-bottom:1px solid var(--border);
+  font-size:13px;
+}
+
+.donor span:last-child {
+  color:var(--accent2);
+  font-weight:750;
+}
+
+.empty {
+  color:var(--muted);
+  font-size:13px;
+}
+
+.footer {
+  text-align:center;
+  padding:35px 15px;
+  color:var(--muted);
+  font-size:12px;
+  margin-top:60px;
+  border-top:1px solid var(--border);
+}
+
+@media(max-width:750px) {
+  .layout {
+    grid-template-columns:1fr;
+  }
+  .stats {
+    gap:8px;
+  }
+  .stat {
+    padding:14px 5px;
+  }
+  .stat strong {
+    font-size:18px;
+  }
+  .card {
+    padding:20px;
+  }
+  .container {
+    margin-top:40px;
+  }
+}
+
+@media(max-width:380px) {
+  .amounts {
+    grid-template-columns:repeat(2,1fr);
+  }
+}
+</style>
 </head>
+
 <body>
 
-  <header>
-    <h1>404</h1>
-    
-  </header>
+<nav class="nav">
+  <a class="logo" href="/">Helox<span>AI</span></a>
+  <a class="back" href="/">← Back to HeloxAI</a>
+</nav>
+
+<main class="container">
+
+<section class="hero">
+  <div class="eyebrow">✦ SUPPORT INDEPENDENT AI</div>
+  <h1>Help us build the <span>future.</span></h1>
+  <p>
+    Every contribution helps us improve HeloxAI,
+    develop new features and make powerful AI tools
+    more accessible.
+  </p>
+</section>
+
+<section class="stats">
+  <div class="stat">
+    <strong id="totalRaised">£0.00</strong>
+    <small>Total raised</small>
+  </div>
+  <div class="stat">
+    <strong id="donorCount">0</strong>
+    <small>Supporters</small>
+  </div>
+  <div class="stat">
+    <strong>❤️</strong>
+    <small>Community powered</small>
+  </div>
+</section>
+
+<section class="layout">
+
+<div class="card">
+
+  <h2>Make a contribution</h2>
+  <p class="description">
+    Choose an amount and payment method.
+    Every donation makes a difference.
+  </p>
+
+  <label class="input-label">Choose an amount</label>
+
+  <div class="amounts">
+    <button class="amount" data-amount="5">£5</button>
+    <button class="amount active" data-amount="10">£10</button>
+    <button class="amount" data-amount="20">£20</button>
+    <button class="amount" data-amount="50">£50</button>
+    <button class="amount" data-amount="100">£100</button>
+    <button class="amount" data-amount="250">£250</button>
+  </div>
+
+  <label class="input-label">Custom amount</label>
+
+  <div class="custom-amount">
+    <span>GBP £</span>
+    <input
+      id="customAmount"
+      class="field"
+      type="number"
+      min="1"
+      max="10000"
+      step="0.01"
+      placeholder="Enter amount"
+    >
+  </div>
+
+  <label class="input-label">Payment method</label>
+
+  <div class="methods">
+
+    <button class="method active" data-method="stripe">
+      💳 Card
+      <small>Secure Stripe checkout</small>
+    </button>
+
+    <button class="method" data-method="paypal">
+      🅿 PayPal
+      <small>Pay with PayPal</small>
+    </button>
+
+    <button class="method" data-method="bitcoin">
+      ₿ Bitcoin
+      <small>BTC payments</small>
+    </button>
+
+    <button class="method" data-method="crypto">
+      ◆ Crypto
+      <small>ETH / USDT / USDC</small>
+    </button>
+
+  </div>
+
+  <div class="crypto-select" id="cryptoSelect">
+    <label class="input-label">Choose cryptocurrency</label>
+    <select class="field" id="cryptoCurrency">
+      <option value="eth">Ethereum (ETH)</option>
+      <option value="usdttrc20">USDT (TRC20)</option>
+      <option value="usdc">USDC</option>
+    </select>
+    <p class="notice">
+      Supported networks and availability depend on your
+      NOWPayments account configuration.
+    </p>
+  </div>
+
+  <label class="input-label">Display name</label>
+  <input
+    id="displayName"
+    class="field"
+    maxlength="60"
+    placeholder="Your name"
+  >
+
+  <label class="input-label">Leave a message (optional)</label>
+  <textarea
+    id="donationMessage"
+    class="field"
+    maxlength="500"
+    placeholder="Write a message of support..."
+  ></textarea>
+
+  <label class="checkbox">
+    <input type="checkbox" id="anonymous">
+    Donate anonymously
+  </label>
+
+  <div id="message" class="message"></div>
+
+  <button id="donateBtn" class="donate-btn">
+    Donate £10.00 →
+  </button>
+
+  <p class="notice">
+    Payments are securely processed by the selected provider.
+    HeloxAI never receives or stores your card details.
+  </p>
+
+</div>
+
+<aside class="card">
+
+  <h2>Why support HeloxAI?</h2>
+
+  <p class="description">
+    Your support helps us continue building and maintaining
+    our AI platform.
+  </p>
+
+  <div class="why">
+
+    <div class="why-item">
+      <div class="why-icon">🚀</div>
+      <div>
+        <h3>New features</h3>
+        <p>Help us develop more powerful AI tools and capabilities.</p>
+      </div>
+    </div>
+
+    <div class="why-item">
+      <div class="why-icon">⚡</div>
+      <div>
+        <h3>Infrastructure</h3>
+        <p>Support hosting, servers, APIs and platform maintenance.</p>
+      </div>
+    </div>
+
+    <div class="why-item">
+      <div class="why-icon">🧠</div>
+      <div>
+        <h3>AI development</h3>
+        <p>Help us experiment with new models and AI technologies.</p>
+      </div>
+    </div>
+
+    <div class="why-item">
+      <div class="why-icon">🌍</div>
+      <div>
+        <h3>Community</h3>
+        <p>Help us grow a better AI experience for everyone.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="leaderboard">
+    <h3>🏆 Top supporters</h3>
+    <div id="leaderboard">
+      <p class="empty">Loading supporters...</p>
+    </div>
+  </div>
+
+</aside>
+
+</section>
+</main>
+
+<footer class="footer">
+  © <span id="year"></span> HeloxAI. Built for the future.
+  <br><br>
+  Donations are voluntary contributions and do not purchase
+  premium access or guarantee any particular service.
+</footer>
+
+<script>
+(() => {
+  "use strict";
+
+  // =================================
+  // CONFIGURATION
+  // =================================
+
+  // Replace with your Railway public domain.
+  const API_URL = "https://YOUR-RAILWAY-DOMAIN.up.railway.app";
+
+  // Your env.js should initialise window.supabase.
+  const db = window.supabase;
+
+  let selectedAmount = 10;
+  let selectedMethod = "stripe";
+  let busy = false;
+
+  const $ = id => document.getElementById(id);
+
+  $("year").textContent = new Date().getFullYear();
+
+  // =================================
+  // UI
+  // =================================
+
+  function showMessage(text, type = "error") {
+    const box = $("message");
+    box.textContent = text;
+    box.className = "message " + type;
+  }
+
+  function clearMessage() {
+    $("message").className = "message";
+    $("message").textContent = "";
+  }
+
+  function updateButton() {
+    const amount = Number($("customAmount").value) || selectedAmount;
+
+    $("donateBtn").textContent =
+      `Donate £${amount.toFixed(2)} →`;
+  }
+
+  document.querySelectorAll(".amount").forEach(button => {
+    button.addEventListener("click", () => {
+      document.querySelectorAll(".amount")
+        .forEach(b => b.classList.remove("active"));
+
+      button.classList.add("active");
+
+      selectedAmount = Number(button.dataset.amount);
+
+      $("customAmount").value = "";
+
+      updateButton();
+      clearMessage();
+    });
+  });
+
+  $("customAmount").addEventListener("input", () => {
+    document.querySelectorAll(".amount")
+      .forEach(b => b.classList.remove("active"));
+
+    updateButton();
+  });
+
+  document.querySelectorAll(".method").forEach(button => {
+    button.addEventListener("click", () => {
+      document.querySelectorAll(".method")
+        .forEach(b => b.classList.remove("active"));
+
+      button.classList.add("active");
+
+      selectedMethod = button.dataset.method;
+
+      $("cryptoSelect").style.display =
+        selectedMethod === "crypto" ? "block" : "none";
+
+      clearMessage();
+    });
+  });
+
+  // =================================
+  // AUTHENTICATION
+  // =================================
+
+  async function getSession() {
+    if (!db) {
+      throw new Error("Supabase configuration is missing.");
+    }
+
+    const { data, error } = await db.auth.getSession();
+
+    if (error) throw error;
+
+    if (!data.session) {
+      throw new Error("Please sign in to donate.");
+    }
+
+    return data.session;
+  }
+
+  // =================================
+  // START DONATION
+  // =================================
+
+  async function donate() {
+    if (busy) return;
+
+    clearMessage();
+
+    const amount = Number($("customAmount").value) || selectedAmount;
+
+    if (!Number.isFinite(amount) || amount < 1 || amount > 10000) {
+      showMessage("Please enter an amount between £1 and £10,000.");
+      return;
+    }
+
+    const displayName =
+      $("displayName").value.trim() || "Anonymous";
+
+    const anonymous = $("anonymous").checked;
+
+    const message = $("donationMessage").value.trim();
+
+    const cryptoCurrency = $("cryptoCurrency").value;
+
+    const button = $("donateBtn");
+
+    try {
+      busy = true;
+      button.disabled = true;
+      button.textContent = "Preparing secure checkout...";
+
+      const session = await getSession();
+
+      const response = await fetch(
+        API_URL + "/donations/checkout",
+        {
+          method: "POST",
+
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${session.access_token}`
+          },
+
+          body: JSON.stringify({
+            amount,
+            payment_method: selectedMethod,
+            donation_type: "one_time",
+            display_name: anonymous ? "Anonymous" : displayName,
+            anonymous,
+            message,
+            crypto_currency: cryptoCurrency
+          })
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Checkout failed.");
+      }
+
+      if (!result.checkout_url) {
+        throw new Error("Payment provider did not return a checkout URL.");
+      }
+
+      // Never navigate to an arbitrary URL from the backend.
+      const checkout = new URL(result.checkout_url);
+
+      const allowedHosts = {
+        stripe: ["checkout.stripe.com"],
+        paypal: ["paypal.com", "www.paypal.com"],
+        bitcoin: ["nowpayments.io", "nowpayments.com"],
+        crypto: ["nowpayments.io", "nowpayments.com"]
+      };
+
+      const validHost = allowedHosts[selectedMethod].some(
+        host => checkout.hostname === host ||
+          checkout.hostname.endsWith("." + host)
+      );
+
+      if (checkout.protocol !== "https:" || !validHost) {
+        throw new Error("Unexpected payment checkout destination.");
+      }
+
+      window.location.assign(checkout.href);
+
+    } catch (error) {
+      console.error("Donation error:", error);
+
+      showMessage(error.message || "Unable to start donation.");
+
+      busy = false;
+      button.disabled = false;
+      updateButton();
+    }
+  }
+
+  $("donateBtn").addEventListener("click", donate);
+
+  // =================================
+  // PUBLIC DONATION STATISTICS
+  // =================================
+
+  async function loadStats() {
+    if (!db) return;
+
+    try {
+      const { data: total, error } = await db.rpc(
+        "get_donation_total"
+      );
+
+      if (error) throw error;
+
+      $("totalRaised").textContent =
+        "£" + Number(total || 0).toLocaleString(
+          "en-GB",
+          { minimumFractionDigits: 2 }
+        );
+
+    } catch (error) {
+      console.error("Donation statistics error:", error);
+    }
+  }
+
+  // =================================
+  // PUBLIC LEADERBOARD
+  // =================================
+
+  async function loadLeaderboard() {
+    if (!db) return;
+
+    try {
+      const { data, error } = await db.rpc(
+        "get_donation_leaderboard"
+      );
+
+      if (error) throw error;
+
+      const container = $("leaderboard");
+      container.replaceChildren();
+
+      if (!data || data.length === 0) {
+        container.textContent = "Be the first supporter!";
+        container.className = "empty";
+        return;
+      }
+
+      data.forEach((donor, index) => {
+        const row = document.createElement("div");
+        row.className = "donor";
+
+        const name = document.createElement("span");
+        name.textContent =
+          `${index + 1}. ${donor.display_name}`;
+
+        const amount = document.createElement("span");
+        amount.textContent =
+          new Intl.NumberFormat("en-GB", {
+            style: "currency",
+            currency: donor.currency
+          }).format(donor.amount);
+
+        row.append(name, amount);
+        container.appendChild(row);
+      });
+
+    } catch (error) {
+      console.error("Leaderboard error:", error);
+      $("leaderboard").textContent =
+        "Supporter leaderboard unavailable.";
+    }
+  }
+
+  async function initialise() {
+    await Promise.all([
+      loadStats(),
+      loadLeaderboard()
+    ]);
+  }
+
+  initialise();
+
+  updateButton();
+
+})();
+</script>
+
 </body>
 </html>
